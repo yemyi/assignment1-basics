@@ -161,6 +161,7 @@ class TransformerBlock(nn.Module):
         *,
         use_rmsnorm: bool = True,
         use_post_norm: bool = False,
+        use_rope: bool = True,
     ) -> None:
         super().__init__()
         self.d_model = d_model
@@ -170,11 +171,16 @@ class TransformerBlock(nn.Module):
         self.theta = theta
         self.use_rmsnorm = use_rmsnorm
         self.use_post_norm = use_post_norm
-        rope = RotaryPositionalEmbedding(
-            theta=theta,
-            d_k=d_model // num_heads,
-            max_seq_len=max_seq_len,
-            device=device,
+        self.use_rope = use_rope
+        rope = (
+            RotaryPositionalEmbedding(
+                theta=theta,
+                d_k=d_model // num_heads,
+                max_seq_len=max_seq_len,
+                device=device,
+            )
+            if use_rope
+            else None
         )
         self.attn = CausalMultiHeadSelfAttention(
             d_model,
@@ -212,6 +218,7 @@ class TransformerLM(nn.Module):
         *,
         use_rmsnorm: bool = True,
         use_post_norm: bool = False,
+        use_rope: bool = True,
     ) -> None:
         super().__init__()
         self.vocab_size = vocab_size
@@ -223,6 +230,7 @@ class TransformerLM(nn.Module):
         self.rope_theta = rope_theta
         self.use_rmsnorm = use_rmsnorm
         self.use_post_norm = use_post_norm
+        self.use_rope = use_rope
 
         self.token_embeddings = Embedding(vocab_size, d_model, device=device, dtype=dtype)
         self.layers = nn.ModuleList(
@@ -237,6 +245,7 @@ class TransformerLM(nn.Module):
                     dtype=dtype,
                     use_rmsnorm=use_rmsnorm,
                     use_post_norm=use_post_norm,
+                    use_rope=use_rope,
                 )
                 for _ in range(num_layers)
             ]

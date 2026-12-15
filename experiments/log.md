@@ -95,3 +95,15 @@ batch 512 在 RTX 3060 6 GB 上可运行，未继续测试更大 batch；固定�
 | post-norm lr=1e-3 | 2.929 | 3.057 |
 
 post-norm 在本地 500 步下保持稳定，但同 lr 略差于 pre-norm，降低 lr 则收敛更慢。
+
+### Local RoPE vs NoPE ablation
+
+通过 `--no-rope` 移除 RoPE 位置编码，其余配置与 500 步基线相同（`batch_size=32`、seed 0）。日志 `experiments/logs/ablate_nope_lr_*.jsonl`，曲线 `experiments/figures/ablate_nope_val.svg`。
+
+| 配置 | 最终 train | 最终 val |
+|---|---:|---:|
+| RoPE lr=1e-2（基线） | 2.316 | 2.467 |
+| NoPE lr=1e-2 | 2.769 | 2.888 |
+| NoPE lr=3e-3 | 2.854 | 2.985 |
+
+NoPE 明显差于 RoPE，说明显式位置编码有助于本轮小模型学习。

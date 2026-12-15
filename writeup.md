@@ -237,3 +237,15 @@ Anna nodded. She wanted to touch the rock to make her mom record and smile. She 
 | post-norm, lr=1e-3 | 2.929 | 3.057 |
 
 在本机小规模实验中 post-norm 没有出现发散，但相同 lr=1e-2 下的验证 loss（2.488）略差于 pre-norm（2.467），且低 lr 时收敛更慢；这与 pre-norm 通常更易优化、梯度流更直接的经验一致，但本地 500 步的差异较小，不能代表大规模训练下的稳定性差异。
+
+### Problem (no_pos_emb): Implement NoPE
+
+本地通过 `--no-rope` 移除所有 RoPE，保持其他结构不变，在相同 500 步预算下与 RoPE 基线比较（曲线见 `experiments/figures/ablate_nope_val.svg`）：
+
+| 配置 | 最终 train loss | 最终 val loss |
+|---|---:|---:|
+| RoPE, lr=1e-2（基线） | 2.316 | 2.467 |
+| NoPE, lr=1e-2 | 2.769 | 2.888 |
+| NoPE, lr=3e-3 | 2.854 | 2.985 |
+
+去掉 RoPE 后验证 loss 明显变差（从 2.467 升到 2.888），说明显式位置信息在本任务上仍然显著有用；虽然带因果 mask 的 decoder-only Transformer 理论上可以通过注意力模式隐式推断位置，但这个小模型在 500 步内未能充分弥补缺失的位置信号。
