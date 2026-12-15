@@ -76,6 +76,13 @@ def silu(x: Tensor) -> Tensor:
     return x * torch.sigmoid(x)
 
 
+def softmax(x: Tensor, dim: int) -> Tensor:
+    """Numerically stable softmax along the given dimension."""
+    shifted = x - x.max(dim=dim, keepdim=True).values
+    exponentials = torch.exp(shifted)
+    return exponentials / exponentials.sum(dim=dim, keepdim=True)
+
+
 def compute_d_ff(d_model: int) -> int:
     """Choose a SwiGLU inner dimension near 8/3 d_model, rounded to a multiple of 64."""
     approximate = int(8.0 * d_model / 3.0)
