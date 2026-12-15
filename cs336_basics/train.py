@@ -66,6 +66,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--no-rmsnorm", action="store_true", help="Remove all RMSNorm layers (ablation).")
     parser.add_argument("--post-norm", action="store_true", help="Use post-norm Transformer blocks (ablation).")
     parser.add_argument("--no-rope", action="store_true", help="Disable RoPE positional embeddings (ablation).")
+    parser.add_argument("--ffn-type", type=str, default="swiglu", choices=["swiglu", "silu"], help="FFN variant.")
     parser.add_argument("--compile", action="store_true", help="Compile the model with torch.compile.")
     return parser.parse_args(argv)
 
@@ -153,6 +154,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         use_rmsnorm=not args.no_rmsnorm,
         use_post_norm=args.post_norm,
         use_rope=not args.no_rope,
+        ffn_type=args.ffn_type,
     )
     forward_model: Any = model
     if args.compile:

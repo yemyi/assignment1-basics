@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="480" viewBox="0 0 860 480">
+<rect width="100%" height="100%" fill="white"/>
+<text x="430.0" y="26" text-anchor="middle" font-family="sans-serif" font-size="18">SwiGLU vs SiLU FFN: validation loss (500 steps)</text>
+<line x1="78" y1="422.00" x2="836" y2="422.00" stroke="#e6e6e6"/>
+<text x="70" y="426.00" text-anchor="end" font-family="sans-serif" font-size="11">2.239</text>
+<line x1="78.00" y1="48" x2="78.00" y2="422" stroke="#f2f2f2"/>
+<text x="78.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">0</text>
+<line x1="78" y1="328.50" x2="836" y2="328.50" stroke="#e6e6e6"/>
+<text x="70" y="332.50" text-anchor="end" font-family="sans-serif" font-size="11">3.491</text>
+<line x1="267.50" y1="48" x2="267.50" y2="422" stroke="#f2f2f2"/>
+<text x="267.50" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">125</text>
+<line x1="78" y1="235.00" x2="836" y2="235.00" stroke="#e6e6e6"/>
+<text x="70" y="239.00" text-anchor="end" font-family="sans-serif" font-size="11">4.742</text>
+<line x1="457.00" y1="48" x2="457.00" y2="422" stroke="#f2f2f2"/>
+<text x="457.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">250</text>
+<line x1="78" y1="141.50" x2="836" y2="141.50" stroke="#e6e6e6"/>
+<text x="70" y="145.50" text-anchor="end" font-family="sans-serif" font-size="11">5.993</text>
+<line x1="646.50" y1="48" x2="646.50" y2="422" stroke="#f2f2f2"/>
+<text x="646.50" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">375</text>
+<line x1="78" y1="48.00" x2="836" y2="48.00" stroke="#e6e6e6"/>
+<text x="70" y="52.00" text-anchor="end" font-family="sans-serif" font-size="11">7.244</text>
+<line x1="836.00" y1="48" x2="836.00" y2="422" stroke="#f2f2f2"/>
+<text x="836.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">500</text>
+<line x1="78" y1="48" x2="78" y2="422" stroke="#333"/>
+<line x1="78" y1="422" x2="836" y2="422" stroke="#333"/>
+<text x="430.0" y="466" text-anchor="middle" font-family="sans-serif" font-size="13">step</text>
+<text x="18" y="240.0" text-anchor="middle" font-family="sans-serif" font-size="13" transform="rotate(-90 18 240.0)">loss</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="78.00,65.17 153.80,314.98 229.60,338.34 305.40,352.54 381.20,365.44 457.00,376.56 532.80,384.64 608.60,392.28 684.40,398.11 760.20,402.61 836.00,405.00"/>
+<line x1="646" y1="62" x2="676" y2="62" stroke="#1f77b4" stroke-width="3"/>
+<text x="684" y="66" font-family="sans-serif" font-size="12">SwiGLU lr=1e-2</text>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="2" points="78.00,65.00 153.80,303.77 229.60,335.65 305.40,352.51 381.20,365.33 457.00,375.40 532.80,383.88 608.60,390.94 684.40,396.89 760.20,400.44 836.00,402.99"/>
+<line x1="646" y1="80" x2="676" y2="80" stroke="#ff7f0e" stroke-width="3"/>
+<text x="684" y="84" font-family="sans-serif" font-size="12">SiLU FFN lr=0.01</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2" points="78.00,65.00 153.80,268.35 229.60,323.49 305.40,343.97 381.20,357.57 457.00,367.00 532.80,374.26 608.60,379.35 684.40,383.95 760.20,386.58 836.00,388.36"/>
+<line x1="646" y1="98" x2="676" y2="98" stroke="#2ca02c" stroke-width="3"/>
+<text x="684" y="102" font-family="sans-serif" font-size="12">SiLU FFN lr=0.003</text>
+</svg>

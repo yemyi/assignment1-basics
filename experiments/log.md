@@ -107,3 +107,15 @@ post-norm 在本地 500 步下保持稳定，但同 lr 略差于 pre-norm，降�
 | NoPE lr=3e-3 | 2.854 | 2.985 |
 
 NoPE 明显差于 RoPE，说明显式位置编码有助于本轮小模型学习。
+
+### Local SwiGLU vs SiLU ablation
+
+使用 `--ffn-type silu --d-ff 512`（`d_ff=4·d_model`；SwiGLU 基线为 `d_ff=320`），参数量分别为 1,043,584 与 1,010,816（差约 3.2%），其余配置同 500 步基线。日志 `experiments/logs/ablate_silu_lr_*.jsonl`，曲线 `experiments/figures/ablate_silu_val.svg`。
+
+| 配置 | 最终 train | 最终 val |
+|---|---:|---:|
+| SwiGLU lr=1e-2 | 2.316 | 2.467 |
+| SiLU lr=1e-2 | 2.345 | 2.494 |
+| SiLU lr=3e-3 | 2.550 | 2.690 |
+
+两个 lr 下 SwiGLU 都略微优于参数量匹配的非门控 SiLU，但差距很小。

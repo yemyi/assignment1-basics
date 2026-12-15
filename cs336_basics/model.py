@@ -162,8 +162,11 @@ class TransformerBlock(nn.Module):
         use_rmsnorm: bool = True,
         use_post_norm: bool = False,
         use_rope: bool = True,
+        ffn_type: str = "swiglu",
     ) -> None:
         super().__init__()
+        if ffn_type not in {"swiglu", "silu"}:
+            raise ValueError(f"Unknown ffn_type: {ffn_type}")
         self.d_model = d_model
         self.num_heads = num_heads
         self.d_ff = d_ff
@@ -172,6 +175,7 @@ class TransformerBlock(nn.Module):
         self.use_rmsnorm = use_rmsnorm
         self.use_post_norm = use_post_norm
         self.use_rope = use_rope
+        self.ffn_type = ffn_type
         rope = (
             RotaryPositionalEmbedding(
                 theta=theta,
@@ -190,7 +194,11 @@ class TransformerBlock(nn.Module):
             dtype=dtype,
         )
         self.ln1: nn.Module = RMSNorm(d_model, device=device, dtype=dtype) if use_rmsnorm else _Identity()
-        self.ffn = SwiGLU(d_model, d_ff, device=device, dtype=dtype)
+        self.ffn: nn.Module = (
+            SwiGLU(d_model, d_ff, device=device, dtype=dtype)
+            if ffn_type == "swiglu"
+            else SiLUFeedForward(d_model, d_ff, device=device, dtype=dtype)
+        )
         self.ln2: nn.Module = RMSNorm(d_model, device=device, dtype=dtype) if use_rmsnorm else _Identity()
 
     def forward(self, x: Tensor, token_positions: Tensor | None = None) -> Tensor:
@@ -219,6 +227,7 @@ class TransformerLM(nn.Module):
         use_rmsnorm: bool = True,
         use_post_norm: bool = False,
         use_rope: bool = True,
+        ffn_type: str = "swiglu",
     ) -> None:
         super().__init__()
         self.vocab_size = vocab_size
@@ -231,6 +240,7 @@ class TransformerLM(nn.Module):
         self.use_rmsnorm = use_rmsnorm
         self.use_post_norm = use_post_norm
         self.use_rope = use_rope
+        self.ffn_type = ffn_type
 
         self.token_embeddings = Embedding(vocab_size, d_model, device=device, dtype=dtype)
         self.layers = nn.ModuleList(
@@ -246,6 +256,7 @@ class TransformerLM(nn.Module):
                     use_rmsnorm=use_rmsnorm,
                     use_post_norm=use_post_norm,
                     use_rope=use_rope,
+                    ffn_type=ffn_type,
                 )
                 for _ in range(num_layers)
             ]
@@ -289,6 +300,26 @@ class SwiGLU(nn.Module):
 
     def forward(self, x: Tensor) -> Tensor:
         return self.w2(silu(self.w1(x)) * self.w3(x))
+
+
+class SiLUFeedForward(nn.Module):
+    """Non-gated SiLU feed-forward network used for the SwiGLU ablation."""
+
+    def __init__(
+        self,
+        d_model: int,
+        d_ff: int,
+        device: torch.device | None = None,
+        dtype: torch.dtype | None = None,
+    ) -> None:
+        super().__init__()
+        self.d_model = d_model
+        self.d_ff = d_ff
+        self.w1 = Linear(d_model, d_ff, device=device, dtype=dtype)
+        self.w2 = Linear(d_ff, d_model, device=device, dtype=dtype)
+
+    def forward(self, x: Tensor) -> Tensor:
+        return self.w2(silu(self.w1(x)))
 
 
 class RotaryPositionalEmbedding(nn.Module):

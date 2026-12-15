@@ -249,3 +249,15 @@ Anna nodded. She wanted to touch the rock to make her mom record and smile. She 
 | NoPE, lr=3e-3 | 2.854 | 2.985 |
 
 去掉 RoPE 后验证 loss 明显变差（从 2.467 升到 2.888），说明显式位置信息在本任务上仍然显著有用；虽然带因果 mask 的 decoder-only Transformer 理论上可以通过注意力模式隐式推断位置，但这个小模型在 500 步内未能充分弥补缺失的位置信号。
+
+### Problem (swiglu_ablation): SwiGLU vs. SiLU
+
+本地实现非门控的 `SiLUFeedForward`（`W2(silu(W1 x))`），并按讲义要求取 `d_ff = 4·d_model = 512`，使参数量与默认 SwiGLU（`d_ff=320`）近似匹配：SwiGLU 模型 1,010,816 参数，SiLU 模型 1,043,584 参数（相差约 3%）。相同 500 步预算下结果如下（曲线见 `experiments/figures/ablate_silu_val.svg`）：
+
+| 配置 | 最终 train loss | 最终 val loss |
+|---|---:|---:|
+| SwiGLU, lr=1e-2（基线） | 2.316 | 2.467 |
+| SiLU FFN, lr=1e-2 | 2.345 | 2.494 |
+| SiLU FFN, lr=3e-3 | 2.550 | 2.690 |
+
+在近似匹配参数量下，SwiGLU 在本地两个学习率上都略优于非门控 SiLU（lr=1e-2 时 val 2.467 vs. 2.494），差距很小但在 500 步内一致；说明门控分支带来的条件化能力对本任务有一点帮助，但该小规模实验不足以量化论文中更大的差异。
