@@ -98,6 +98,47 @@ def scaled_dot_product_attention(
     return attention_weights @ V
 
 
+class CausalMultiHeadSelfAttention(nn.Module):
+    """Causal multi-head self-attention with optional rotary embeddings."""
+
+    def __init__(
+        self,
+        d_model: int,
+        num_heads: int,
+        rope: RotaryPositionalEmbedding | None = None,
+        device: torch.device | None = None,
+        dtype: torch.dtype | None = None,
+    ) -> None:
+        super().__init__()
+        if d_model % num_heads != 0:
+            raise ValueError(f"d_model ({d_model}) must be divisible by num_heads ({num_heads})")
+        self.d_model = d_model
+        self.num_heads = num_heads
+        self.d_head = d_model // num_heads
+        self.q_proj = Linear(d_model, d_model, device=device, dtype=dtype)
+        self.k_proj = Linear(d_model, d_model, device=device, dtype=dtype)
+        self.v_proj = Linear(d_model, d_model, device=device, dtype=dtype)
+        self.output_proj = Linear(d_model, d_model, device=device, dtype=dtype)
+        self.rope = rope
+
+    def forward(self, x: Tensor, token_positions: Tensor | None = None) -> Tensor:
+        *leading, sequence_length, _ = x.shape
+        q = self.q_proj(x).view(*leading, sequence_length, self.num_heads, self.d_head).transpose(-3, -2)
+        k = self.k_proj(x).view(*leading, sequence_length, self.num_heads, self.d_head).transpose(-3, -2)
+        v = self.v_proj(x).view(*leading, sequence_length, self.num_heads, self.d_head).transpose(-3, -2)
+
+        if self.rope is not None:
+            if token_positions is None:
+                token_positions = torch.arange(sequence_length, device=x.device)
+            q = self.rope(q, token_positions)
+            k = self.rope(k, token_positions)
+
+        causal_mask = torch.tril(torch.ones(sequence_length, sequence_length, dtype=torch.bool, device=x.device))
+        attended = scaled_dot_product_attention(q, k, v, causal_mask)
+        concatenated = attended.transpose(-3, -2).contiguous().view(*leading, sequence_length, self.d_model)
+        return self.output_proj(concatenated)
+
+
 def compute_d_ff(d_model: int) -> int:
     """Choose a SwiGLU inner dimension near 8/3 d_model, rounded to a multiple of 64."""
     approximate = int(8.0 * d_model / 3.0)
