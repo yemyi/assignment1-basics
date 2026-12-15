@@ -35,3 +35,15 @@
 (a) 本地没有 OpenWebText 数据，未下载和训练 32,000 词表的 OWT tokenizer，因此无法报告 OWT 词表的最长 token；该实验需要的数据量与内存/时间（讲义参考上限 ≤12 小时、≤100 GB RAM）超出本机本地可运行范围。
 
 (b) 同样由于未运行 OWT 训练，无法给出真实的 TinyStories vs. OpenWebText tokenizer 对比数据；从语料性质预期，OpenWebText 覆盖网页、代码、标点、多种主题与多语言片段，学到的 token 会更偏通用子词/标点和网页模板，而 TinyStories 词表会更偏向重复的儿童故事词组（本地 10K 词表最长 token 为 `' congratulations'` 即体现了这种分布）。
+
+## 2.7 Tokenizer Experiments
+
+### Problem (tokenizer_experiments): Experiments with tokenizers
+
+(a) 本地没有完整的 TinyStories/OWT 数据及对应的 10K/32K 官方 tokenizer，因此改用 5 MiB TinyStories fixture 上训练的 10K 词表 tokenizer 对其中 10 篇文档做本地替代实验：这 10 篇共 10,778 UTF-8 字节，编码为 2,682 个 token，压缩比为 4.02 bytes/token（各文档在 3.62–4.37 之间）；OpenWebText 对应的 32K tokenizer 未运行，无法给出其数值。
+
+(b) 由于没有 OWT 样本与 OWT tokenizer，无法给出真实的跨域压缩比；作为本地分布外现象的参考，用该 TinyStories tokenizer 编码仓库的 `german.txt` 仅得到约 1.98 bytes/token（英语 TinyStories 为 4.02），说明域外文本会被切得更碎、需要更多 token；预期 OWT 样本用 TinyStories tokenizer 也会出现压缩比下降和更多碎片化子词。
+
+(c) 用 `encode_iterable` 流式编码 5,242,880 字节的 TinyStories fixture 耗时 3.24 s，吞吐约 1.62 MB/s（约 392K tokens/s）；按该吞吐估算，编码 825 GB 的 Pile 约需 141.6 小时（本地实测值，受单线程实现与 CPU 影响，不是官方完整 tokenizer 的数值）。
+
+(d) 因为词表大小只有 10,000 或 32,000，所有 token ID 都小于 65,536，可以无损放入无符号 16 位整数（`uint16`）中；相比 `int32`/`int64`，`uint16` 能把大规模 token 序列的磁盘和内存占用减半（甚至降为 1/4），且不会溢出。
