@@ -261,3 +261,22 @@ Anna nodded. She wanted to touch the rock to make her mom record and smile. She 
 | SiLU FFN, lr=3e-3 | 2.550 | 2.690 |
 
 在近似匹配参数量下，SwiGLU 在本地两个学习率上都略优于非门控 SiLU（lr=1e-2 时 val 2.467 vs. 2.494），差距很小但在 500 步内一致；说明门控分支带来的条件化能力对本任务有一点帮助，但该小规模实验不足以量化论文中更大的差异。
+
+### Problem (experiment_log): Experiment logging
+
+实验日志基础设施包括 `cs336_basics/train.py` 的结构化 JSONL 日志（记录 config、train loss、val loss、checkpoint、finished，含 step 与 wall-clock 时间）、`cs336_basics/experiment_utils.py` 的数据准备/日志读取/汇总/SVG 曲线绘制，以及汇总文档 `experiments/log.md`。所有本地运行的原始日志在 `experiments/logs/*.jsonl`，曲线图在 `experiments/figures/*.svg`，生成文本在 `experiments/generated_tinystories.txt`；大型 checkpoint/token 数组位于 `.gitignore` 忽略的 `experiments/artifacts/`。下表汇总全部本地实验：
+
+| 实验 | 本地配置 | 关键结果 |
+|---|---|---|
+| BPE 训练 | 5 MiB fixture，vocab 10,000 | 1.23 s，46 MB RSS，最长 token `b' congratulations'` |
+| Tokenizer 压缩/吞吐 | 10K 词表，fixture | 4.02 bytes/token；流式 1.62 MB/s（Pile 825GB 约 141.6 h） |
+| SGD toy LR | 讲义例子，10 步 | lr=10 慢降，lr=100 快速收敛，lr=1000 发散 |
+| Learning rate | 小模型 500 步 | 最佳 lr=1e-2，val 2.467；lr≥3 不稳定 |
+| Batch size | 500 步，bs∈{1..512} | bs 增大同 step 下 token 数增加，val 从 3.855 降至 2.121（512 饱和） |
+| Generation | 1500 步 checkpoint，temp 0.8/top-p 0.95 | 生成 256 tokens；局部流畅但语义漂移 |
+| RMSNorm ablation | 同上 | 移除后 lr=0.01 val 2.460，但初始 val 36.5，lr≥0.03 NaN 发散；低 lr 变慢 |
+| Post-norm | 同上 | lr=0.01 val 2.488，略方差于 pre-norm |
+| NoPE | 同上 | lr=0.01 val 2.888，明显差于 RoPE |
+| SwiGLU vs SiLU | d_ff=512 匹配参数 | SwiGLU 2.467 vs. SiLU 2.494（lr=0.01） |
+
+训练脚本 `train.py` 也通过了端到端 smoke test：在 CPU 上用小字节序列训练 20 步，train loss 从约 5.22 降至 4.43、val loss 从 5.63 降至 4.48，保存并在 step 10 的 checkpoint 上成功恢复继续到 step 20，验证了 memmap 数据加载、JSONL 日志、checkpoint 保存/加载和周期性验证。

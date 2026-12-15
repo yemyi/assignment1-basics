@@ -119,3 +119,21 @@ NoPE 明显差于 RoPE，说明显式位置编码有助于本轮小模型学习�
 | SiLU lr=3e-3 | 2.550 | 2.690 |
 
 两个 lr 下 SwiGLU 都略微优于参数量匹配的非门控 SiLU，但差距很小。
+
+## 训练循环 smoke test
+
+使用 `cs336_basics.train` 在 CPU 上对 40,000 个字节 token 建了一个极小模型（`vocab_size=256`、`d_model=32`、2 层、4 heads、`context_length=32`、`batch_size=8`），先训练 10 步并保存 checkpoint，然后从 step 10 的 checkpoint 恢复训练到 step 20：train loss 约 5.22 → 4.43，val loss 约 5.63 → 4.48，JSONL 日志记录了 `start_iteration=0` 和 `start_iteration=10` 两次运行，确认 memmap/日志/checkpoint resume 工作正常。
+
+## 汇总与未运行项
+
+| 实验组 | 主要日志 | 主要图表 |
+|---|---|---|
+| 学习率扫描 | `experiments/logs/lr_*.jsonl` | `lr_sweep_low.svg`、`lr_sweep_high.svg`、`lr_sweep_high_train.svg` |
+| Batch size | `experiments/logs/bs_*.jsonl` | `bs_val.svg`、`bs_train.svg` |
+| 生成基线 | `experiments/logs/gen_baseline.jsonl` | `gen_baseline_val.svg` |
+| RMSNorm ablation | `experiments/logs/ablate_norm_lr_*.jsonl` | `ablate_norm_val.svg`、`ablate_norm_train.svg` |
+| Post-norm | `experiments/logs/ablate_postnorm_lr_*.jsonl` | `ablate_postnorm_val.svg` |
+| NoPE | `experiments/logs/ablate_nope_lr_*.jsonl` | `ablate_nope_val.svg` |
+| SwiGLU vs SiLU | `experiments/logs/ablate_silu_lr_*.jsonl` | `ablate_silu_val.svg` |
+
+未运行项：`main_experiment`（OpenWebText 全量训练）与 `leaderboard`（45 分钟 B200 预算/提交）因本机无 OWT 数据且算力与内存不足未运行；`train_bpe_tinystories`、`train_bpe_expts_owt`、`tokenizer_experiments` 的完整数据结果也在 `writeup.md` 中如实标注为本地 fixture 替代或未运行。
