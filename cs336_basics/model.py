@@ -139,6 +139,47 @@ class CausalMultiHeadSelfAttention(nn.Module):
         return self.output_proj(concatenated)
 
 
+class TransformerBlock(nn.Module):
+    """A pre-norm Transformer block with causal attention and SwiGLU FFN."""
+
+    def __init__(
+        self,
+        d_model: int,
+        num_heads: int,
+        d_ff: int,
+        max_seq_len: int,
+        theta: float,
+        device: torch.device | None = None,
+        dtype: torch.dtype | None = None,
+    ) -> None:
+        super().__init__()
+        self.d_model = d_model
+        self.num_heads = num_heads
+        self.d_ff = d_ff
+        self.max_seq_len = max_seq_len
+        self.theta = theta
+        rope = RotaryPositionalEmbedding(
+            theta=theta,
+            d_k=d_model // num_heads,
+            max_seq_len=max_seq_len,
+            device=device,
+        )
+        self.attn = CausalMultiHeadSelfAttention(
+            d_model,
+            num_heads,
+            rope=rope,
+            device=device,
+            dtype=dtype,
+        )
+        self.ln1 = RMSNorm(d_model, device=device, dtype=dtype)
+        self.ffn = SwiGLU(d_model, d_ff, device=device, dtype=dtype)
+        self.ln2 = RMSNorm(d_model, device=device, dtype=dtype)
+
+    def forward(self, x: Tensor, token_positions: Tensor | None = None) -> Tensor:
+        z = x + self.attn(self.ln1(x), token_positions)
+        return z + self.ffn(self.ln2(z))
+
+
 def compute_d_ff(d_model: int) -> int:
     """Choose a SwiGLU inner dimension near 8/3 d_model, rounded to a multiple of 64."""
     approximate = int(8.0 * d_model / 3.0)
