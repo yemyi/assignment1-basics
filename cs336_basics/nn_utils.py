@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
+from typing import Any
 
+import numpy as np
+import numpy.typing as npt
 import torch
 from torch import Tensor
 
@@ -51,3 +54,22 @@ def gradient_clipping(parameters: Iterable[torch.nn.Parameter], max_l2_norm: flo
         if clip_coefficient < 1.0:
             for grad in grads:
                 grad.mul_(clip_coefficient)
+
+
+def get_batch(
+    dataset: npt.NDArray[Any],
+    batch_size: int,
+    context_length: int,
+    device: str,
+) -> tuple[Tensor, Tensor]:
+    """Sample a batch of input sequences and next-token targets from a token array."""
+    num_possible_starts = len(dataset) - context_length
+    if num_possible_starts <= 0:
+        raise ValueError("dataset must be longer than context_length")
+    starts = torch.randint(0, num_possible_starts, (batch_size,)).tolist()
+    inputs = np.stack([dataset[start : start + context_length] for start in starts])
+    targets = np.stack([dataset[start + 1 : start + 1 + context_length] for start in starts])
+    return (
+        torch.tensor(inputs, dtype=torch.long, device=device),
+        torch.tensor(targets, dtype=torch.long, device=device),
+    )

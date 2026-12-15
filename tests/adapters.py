@@ -10,7 +10,7 @@ from jaxtyping import Bool, Float, Int
 from torch import Tensor
 
 from cs336_basics.bpe import train_bpe
-from cs336_basics.nn_utils import cosine_learning_rate_schedule, cross_entropy, gradient_clipping
+from cs336_basics.nn_utils import cosine_learning_rate_schedule, cross_entropy, get_batch, gradient_clipping
 from cs336_basics.optimizer import AdamW
 from cs336_basics.model import (
     CausalMultiHeadSelfAttention,
@@ -464,7 +464,7 @@ def run_get_batch(
         is the sampled input sequences, and the second tuple item is the corresponding
         language modeling labels.
     """
-    raise NotImplementedError
+    return get_batch(dataset, batch_size, context_length, device)
 
 
 def run_softmax(in_features: Float[Tensor, " ..."], dim: int) -> Float[Tensor, " ..."]:
