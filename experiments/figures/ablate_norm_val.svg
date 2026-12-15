@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="480" viewBox="0 0 860 480">
+<rect width="100%" height="100%" fill="white"/>
+<text x="430.0" y="26" text-anchor="middle" font-family="sans-serif" font-size="18">RMSNorm ablation: validation loss (500-step local runs)</text>
+<line x1="78" y1="422.00" x2="836" y2="422.00" stroke="#e6e6e6"/>
+<text x="70" y="426.00" text-anchor="end" font-family="sans-serif" font-size="11">0.758</text>
+<line x1="78.00" y1="48" x2="78.00" y2="422" stroke="#f2f2f2"/>
+<text x="78.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">0</text>
+<line x1="78" y1="328.50" x2="836" y2="328.50" stroke="#e6e6e6"/>
+<text x="70" y="332.50" text-anchor="end" font-family="sans-serif" font-size="11">10.120</text>
+<line x1="267.50" y1="48" x2="267.50" y2="422" stroke="#f2f2f2"/>
+<text x="267.50" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">125</text>
+<line x1="78" y1="235.00" x2="836" y2="235.00" stroke="#e6e6e6"/>
+<text x="70" y="239.00" text-anchor="end" font-family="sans-serif" font-size="11">19.483</text>
+<line x1="457.00" y1="48" x2="457.00" y2="422" stroke="#f2f2f2"/>
+<text x="457.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">250</text>
+<line x1="78" y1="141.50" x2="836" y2="141.50" stroke="#e6e6e6"/>
+<text x="70" y="145.50" text-anchor="end" font-family="sans-serif" font-size="11">28.846</text>
+<line x1="646.50" y1="48" x2="646.50" y2="422" stroke="#f2f2f2"/>
+<text x="646.50" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">375</text>
+<line x1="78" y1="48.00" x2="836" y2="48.00" stroke="#e6e6e6"/>
+<text x="70" y="52.00" text-anchor="end" font-family="sans-serif" font-size="11">38.209</text>
+<line x1="836.00" y1="48" x2="836.00" y2="422" stroke="#f2f2f2"/>
+<text x="836.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">500</text>
+<line x1="78" y1="48" x2="78" y2="422" stroke="#333"/>
+<line x1="78" y1="422" x2="836" y2="422" stroke="#333"/>
+<text x="430.0" y="466" text-anchor="middle" font-family="sans-serif" font-size="13">step</text>
+<text x="18" y="240.0" text-anchor="middle" font-family="sans-serif" font-size="13" transform="rotate(-90 18 240.0)">loss</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="78.00,359.52 153.80,392.90 229.60,396.02 305.40,397.92 381.20,399.64 457.00,401.13 532.80,402.21 608.60,403.23 684.40,404.01 760.20,404.61 836.00,404.93"/>
+<line x1="646" y1="62" x2="676" y2="62" stroke="#1f77b4" stroke-width="3"/>
+<text x="684" y="66" font-family="sans-serif" font-size="12">baseline lr=0.01</text>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="2" points="78.00,65.00 153.80,319.75 229.60,355.49 305.40,365.90 381.20,372.51 457.00,375.77 532.80,377.60 608.60,378.78 684.40,379.53 760.20,379.98 836.00,380.29"/>
+<line x1="646" y1="80" x2="676" y2="80" stroke="#ff7f0e" stroke-width="3"/>
+<text x="684" y="84" font-family="sans-serif" font-size="12">no-rmsnorm lr=0.0001</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2" points="78.00,65.00 153.80,379.06 229.60,390.82 305.40,394.05 381.20,395.79 457.00,397.10 532.80,397.92 608.60,398.60 684.40,399.05 760.20,399.35 836.00,399.54"/>
+<line x1="646" y1="98" x2="676" y2="98" stroke="#2ca02c" stroke-width="3"/>
+<text x="684" y="102" font-family="sans-serif" font-size="12">no-rmsnorm lr=0.001</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2" points="78.00,65.00 153.80,388.97 229.60,394.58 305.40,396.90 381.20,398.71 457.00,400.15 532.80,401.18 608.60,402.00 684.40,402.68 760.20,403.14 836.00,403.40"/>
+<line x1="646" y1="116" x2="676" y2="116" stroke="#d62728" stroke-width="3"/>
+<text x="684" y="120" font-family="sans-serif" font-size="12">no-rmsnorm lr=0.003</text>
+<polyline fill="none" stroke="#9467bd" stroke-width="2" points="78.00,65.00 153.80,391.78 229.60,394.87 305.40,396.92 381.20,398.86 457.00,400.51 532.80,401.58 608.60,402.88 684.40,403.89 760.20,404.59 836.00,405.00"/>
+<line x1="646" y1="134" x2="676" y2="134" stroke="#9467bd" stroke-width="3"/>
+<text x="684" y="138" font-family="sans-serif" font-size="12">no-rmsnorm lr=0.01</text>
+</svg>

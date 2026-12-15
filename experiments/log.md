@@ -67,3 +67,18 @@ batch 512 在 RTX 3060 6 GB 上可运行，未继续测试更大 batch；固定�
 在相同小模型上训练 1,500 步（`batch_size=64`、`lr=1e-2`、`warmup=50`、cosine 到 1,500 步、`seed=0`、RTX 3060），日志 `experiments/logs/gen_baseline.jsonl`，最终 train loss 1.707、val loss 2.066，训练耗时 68.2 s，checkpoint 保存在 `experiments/artifacts/checkpoints/gen_baseline/checkpoint_0001500.pt`，验证曲线 `experiments/figures/gen_baseline_val.svg`。
 
 使用 `temperature=0.8`、`top_p=0.95`、`seed=1`、`max_new_tokens=256` 生成，256 个新 token 达到上限且未生成 EOS；完整文本保存在 `experiments/generated_tinystories.txt`，并在 `writeup.md` 的 Problem (generate) 中讨论流畅度与影响因素。
+
+### Local RMSNorm ablation
+
+通过 `--no-rmsnorm` 移除所有 RMSNorm（block 内 `ln1`/`ln2` 与 `ln_final` 均变为恒等映射），其余配置与 500 步学习率扫相同（`batch_size=32`、`warmup=25`、cosine 500、`weight_decay=0.1`、`grad_clip=1.0`、seed 0）。日志 `experiments/logs/ablate_norm_lr_*.jsonl`，曲线 `experiments/figures/ablate_norm_val.svg`、`ablate_norm_train.svg`。
+
+| lr | 最终 train | 最终 val | 备注 |
+|---:|---:|---:|---|
+| 1e-4 | 4.824 | 4.935 | 稳定但很慢 |
+| 1e-3 | 2.881 | 3.007 | 稳定 |
+| 3e-3 | 2.458 | 2.620 | 稳定 |
+| 1e-2 | 2.304 | 2.460 | 本地最佳，初始 val=36.51 |
+| 3e-2 | NaN | NaN | 约 30 步内发散 |
+| 1e-1 | NaN | NaN | 约 10–20 步内发散 |
+
+对比带 RMSNorm 的基线（`lr=0.01` 最终 val 2.467，初始 val 7.01）：最佳 lr 下几乎不差，但高 lr 更易发散，且移除后初始 logits/激活尺度明显更大。

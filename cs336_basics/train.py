@@ -63,6 +63,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--device", type=str, default="auto", help="auto, cpu, cuda, mps, ...")
     parser.add_argument("--dtype", type=str, default="float32", choices=sorted(_DTYPE_MAP))
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--no-rmsnorm", action="store_true", help="Remove all RMSNorm layers (ablation).")
     parser.add_argument("--compile", action="store_true", help="Compile the model with torch.compile.")
     return parser.parse_args(argv)
 
@@ -147,6 +148,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         rope_theta=args.rope_theta,
         device=device,
         dtype=data_dtype,
+        use_rmsnorm=not args.no_rmsnorm,
     )
     forward_model: Any = model
     if args.compile:

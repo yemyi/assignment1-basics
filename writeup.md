@@ -209,3 +209,18 @@ Anna nodded. She wanted to touch the rock to make her mom record and smile. She 
 ```
 
 本地小模型生成的文本整体上有儿童故事的语气和基本语法（开头几句较流畅），但很快出现语义漂移和不合理的搭配（如树上的 `shiny shirt`、`time to eat dirt`、`complete her pencil`），并在 256 token 处被截断，不能与全量 17M 模型的结果相比。影响生成质量的因素至少包括：（1）模型与数据规模很小（约 1.01M 参数、1,000 词表、5 MiB 语料上约 1,200 万 token 的训练预算，验证 loss 2.07 远高于官方 1.45 目标），导致容量和先验不足；（2）解码的 `temperature=0.8`、`top_p=0.95` 与随机种子控制采样随机性和截断范围，过高温度/过宽 top-p 会放大不连贯，过低则容易重复；（3）上下文长度只有 128，生成 256 个 token 时对早期内容的注意力会因截断而丢失，也造成后文人物/情节不一致。
+
+### Problem (layer_norm_ablation): Remove RMSNorm and train
+
+本地把模型中的所有 RMSNorm（包括 block 内的 `ln1`/`ln2` 与最终 `ln_final`）替换为恒等映射后，仍使用相同小模型和 500 步预算；在原来最佳 `lr=1e-2` 以及多个更低/更高学习率下的结果为（曲线见 `experiments/figures/ablate_norm_val.svg` 和 `ablate_norm_train.svg`）：
+
+| no-rmsnorm lr | 最终 train loss | 最终 val loss | 现象 |
+|---:|---:|---:|---|
+| 1e-4 | 4.824 | 4.935 | 稳定但收敛很慢 |
+| 1e-3 | 2.881 | 3.007 | 稳定，收敛较慢 |
+| 3e-3 | 2.458 | 2.620 | 稳定，较慢 |
+| **1e-2** | **2.304** | **2.460** | 本地最佳，仍稳定 |
+| 3e-2 | NaN | NaN | 约 30 步内爆炸到 NaN（发散） |
+| 1e-1 | NaN | NaN | 约 10–20 步内爆炸到 NaN（发散） |
+
+在之前最佳 `lr=1e-2` 下移除 RMSNorm 仍然是稳定的（最终 val 2.460，与带 RMSNorm 的 2.467 几乎相同，但初始 val loss 从 7.01 升到 36.51，说明激活/ logits 尺度显著增大）；然而把 lr 提高到 `3e-2` 或 `1e-1` 时会很快发散到 NaN，而带 RMSNorm 时这些学习率仍能运行，说明 RMSNorm 在本实验中主要是扩大稳定学习率范围、改善优化条件数。降低学习率（3e-3/1e-3/1e-4）确实可以保持稳定，但在固定 500 步下收敛明显变慢，验证 loss 依次变差到 2.620/3.007/4.935。

@@ -1,0 +1,63 @@
+{"type": "config", "device": "cuda", "args": {"train_data": "experiments/artifacts/tinystories_1k/train_tokens.npy", "val_data": "experiments/artifacts/tinystories_1k/val_tokens.npy", "checkpoint_dir": null, "resume": null, "log_file": "experiments/logs/ablate_norm_lr_0.03.jsonl", "data_dtype": "uint16", "vocab_size": 1000, "context_length": 128, "d_model": 128, "num_layers": 4, "num_heads": 4, "d_ff": 320, "rope_theta": 10000.0, "batch_size": 32, "max_steps": 500, "warmup_steps": 25, "cosine_cycle_steps": 500, "lr": 0.03, "min_lr": 0.003, "beta1": 0.9, "beta2": 0.95, "eps": 1e-08, "weight_decay": 0.1, "grad_clip": 1.0, "eval_interval": 50, "eval_batches": 8, "log_interval": 10, "checkpoint_interval": 0, "device": "cuda", "dtype": "float32", "seed": 0, "no_rmsnorm": true, "compile": false}, "start_iteration": 0, "parameter_count": 1009664}
+{"type": "eval", "step": 0, "val_loss": 36.50671100616455, "wall_time": 0.23290554400000474}
+{"type": "train", "step": 10, "loss": 6.002751350402832, "lr": 0.0108, "wall_time": 0.5551417269998637}
+{"type": "train", "step": 20, "loss": 7.034960746765137, "lr": 0.022799999999999997, "wall_time": 0.7774409789999481}
+{"type": "train", "step": 30, "loss": 5869521097195520.0, "lr": 0.029995275988442587, "wall_time": 1.0015354799998022}
+{"type": "train", "step": 40, "loss": NaN, "lr": 0.02994216881979419, "wall_time": 1.2378783329997987}
+{"type": "train", "step": 50, "loss": NaN, "lr": 0.029830282467089325, "wall_time": 1.4558960189999652}
+{"type": "eval", "step": 50, "val_loss": NaN, "wall_time": 1.5078066709997984}
+{"type": "train", "step": 60, "loss": NaN, "lr": 0.02966010618088028, "wall_time": 1.7262182959998427}
+{"type": "train", "step": 70, "loss": NaN, "lr": 0.029432384098767406, "wall_time": 1.9533589179998216}
+{"type": "train", "step": 80, "loss": NaN, "lr": 0.02914811199147474, "wall_time": 2.18296647499983}
+{"type": "train", "step": 90, "loss": NaN, "lr": 0.02880853290859797, "wall_time": 2.4052598899997975}
+{"type": "train", "step": 100, "loss": NaN, "lr": 0.02841513174306485, "wall_time": 2.6404606659998535}
+{"type": "eval", "step": 100, "val_loss": NaN, "wall_time": 2.6991903309999543}
+{"type": "train", "step": 110, "loss": NaN, "lr": 0.02796962873807622, "wall_time": 2.931111783999995}
+{"type": "train", "step": 120, "loss": NaN, "lr": 0.027473971964920213, "wall_time": 3.1735336829999596}
+{"type": "train", "step": 130, "loss": NaN, "lr": 0.026930328804552137, "wall_time": 3.4078124650000063}
+{"type": "train", "step": 140, "loss": NaN, "lr": 0.026341076470189056, "wall_time": 3.6420224959999814}
+{"type": "train", "step": 150, "loss": NaN, "lr": 0.025708791612361212, "wall_time": 3.8708355179999216}
+{"type": "eval", "step": 150, "val_loss": NaN, "wall_time": 3.924852057999942}
+{"type": "train", "step": 160, "loss": NaN, "lr": 0.025036239051874885, "wall_time": 4.152963005999936}
+{"type": "train", "step": 170, "loss": NaN, "lr": 0.024326359689954447, "wall_time": 4.3841322239998135}
+{"type": "train", "step": 180, "loss": NaN, "lr": 0.023582257648429625, "wall_time": 4.611307433999855}
+{"type": "train", "step": 190, "loss": NaN, "lr": 0.022807186696200486, "wall_time": 4.837900522999917}
+{"type": "train", "step": 200, "loss": NaN, "lr": 0.022004536021334, "wall_time": 5.061144574999844}
+{"type": "eval", "step": 200, "val_loss": NaN, "wall_time": 5.116340885}
+{"type": "train", "step": 210, "loss": NaN, "lr": 0.02117781541100687, "wall_time": 5.344591116999936}
+{"type": "train", "step": 220, "loss": NaN, "lr": 0.02033063990409929, "wall_time": 5.58340517900001}
+{"type": "train", "step": 230, "loss": NaN, "lr": 0.019466713983549717, "wall_time": 5.822236929999917}
+{"type": "train", "step": 240, "loss": NaN, "lr": 0.01858981537759352, "wall_time": 6.053057138999975}
+{"type": "train", "step": 250, "loss": NaN, "lr": 0.017703778540718605, "wall_time": 6.279078504999916}
+{"type": "eval", "step": 250, "val_loss": NaN, "wall_time": 6.341110937999929}
+{"type": "train", "step": 260, "loss": NaN, "lr": 0.016812477886571586, "wall_time": 6.560241822999842}
+{"type": "train", "step": 270, "loss": NaN, "lr": 0.0159198108461327, "wall_time": 6.7880055969999376}
+{"type": "train", "step": 280, "loss": NaN, "lr": 0.015029680825241771, "wall_time": 7.030647887999976}
+{"type": "train", "step": 290, "loss": NaN, "lr": 0.014145980135997653, "wall_time": 7.269981097999789}
+{"type": "train", "step": 300, "loss": NaN, "lr": 0.013272572976667767, "wall_time": 7.5269617879998805}
+{"type": "eval", "step": 300, "val_loss": NaN, "wall_time": 7.587379252999881}
+{"type": "train", "step": 310, "loss": NaN, "lr": 0.012413278534532297, "wall_time": 7.837297764999903}
+{"type": "train", "step": 320, "loss": NaN, "lr": 0.011571854285549923, "wall_time": 8.081683401999953}
+{"type": "train", "step": 330, "loss": NaN, "lr": 0.010751979563871519, "wall_time": 8.314339225999902}
+{"type": "train", "step": 340, "loss": NaN, "lr": 0.009957239473048076, "wall_time": 8.55951929899993}
+{"type": "train", "step": 350, "loss": NaN, "lr": 0.009191109209285037, "wall_time": 8.81906142899993}
+{"type": "eval", "step": 350, "val_loss": NaN, "wall_time": 8.878238541999963}
+{"type": "train", "step": 360, "loss": NaN, "lr": 0.008456938865293539, "wall_time": 9.127891568999985}
+{"type": "train", "step": 370, "loss": NaN, "lr": 0.007757938781187346, "wall_time": 9.356406489999927}
+{"type": "train", "step": 380, "loss": NaN, "lr": 0.00709716550648239, "wall_time": 9.59255855299989}
+{"type": "train", "step": 390, "loss": NaN, "lr": 0.006477508434583427, "wall_time": 9.823858252999798}
+{"type": "train", "step": 400, "loss": NaN, "lr": 0.005901677168201835, "wall_time": 10.063415348999797}
+{"type": "eval", "step": 400, "val_loss": NaN, "wall_time": 10.122716860999844}
+{"type": "train", "step": 410, "loss": NaN, "lr": 0.005372189670952417, "wall_time": 10.36793316399985}
+{"type": "train", "step": 420, "loss": NaN, "lr": 0.004891361256939132, "wall_time": 10.61883515799991}
+{"type": "train", "step": 430, "loss": NaN, "lr": 0.004461294466475664, "wall_time": 10.867415753999921}
+{"type": "train", "step": 440, "loss": NaN, "lr": 0.004083869872211564, "wall_time": 11.118487777999917}
+{"type": "train", "step": 450, "loss": NaN, "lr": 0.003760737855866566, "wall_time": 11.361721693999925}
+{"type": "eval", "step": 450, "val_loss": NaN, "wall_time": 11.420910339999864}
+{"type": "train", "step": 460, "loss": NaN, "lr": 0.003493311391531226, "wall_time": 11.66490806999991}
+{"type": "train", "step": 470, "loss": NaN, "lr": 0.0032827598670907474, "wall_time": 11.92726259699998}
+{"type": "train", "step": 480, "loss": NaN, "lr": 0.0031300039707892963, "wall_time": 12.164683948999937}
+{"type": "train", "step": 490, "loss": NaN, "lr": 0.0030357116652945607, "wall_time": 12.400356767999938}
+{"type": "train", "step": 500, "loss": NaN, "lr": 0.003000295266866968, "wall_time": 12.662483299999849}
+{"type": "eval", "step": 500, "val_loss": NaN, "wall_time": 12.72352052999986}
+{"type": "finished", "step": 500, "wall_time": 12.723569706999797}

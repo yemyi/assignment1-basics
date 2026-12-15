@@ -139,6 +139,13 @@ class CausalMultiHeadSelfAttention(nn.Module):
         return self.output_proj(concatenated)
 
 
+class _Identity(nn.Module):
+    """A parameter-free identity module used for ablations."""
+
+    def forward(self, x: Tensor) -> Tensor:
+        return x
+
+
 class TransformerBlock(nn.Module):
     """A pre-norm Transformer block with causal attention and SwiGLU FFN."""
 
@@ -151,6 +158,8 @@ class TransformerBlock(nn.Module):
         theta: float,
         device: torch.device | None = None,
         dtype: torch.dtype | None = None,
+        *,
+        use_rmsnorm: bool = True,
     ) -> None:
         super().__init__()
         self.d_model = d_model
@@ -158,6 +167,7 @@ class TransformerBlock(nn.Module):
         self.d_ff = d_ff
         self.max_seq_len = max_seq_len
         self.theta = theta
+        self.use_rmsnorm = use_rmsnorm
         rope = RotaryPositionalEmbedding(
             theta=theta,
             d_k=d_model // num_heads,
@@ -171,9 +181,9 @@ class TransformerBlock(nn.Module):
             device=device,
             dtype=dtype,
         )
-        self.ln1 = RMSNorm(d_model, device=device, dtype=dtype)
+        self.ln1: nn.Module = RMSNorm(d_model, device=device, dtype=dtype) if use_rmsnorm else _Identity()
         self.ffn = SwiGLU(d_model, d_ff, device=device, dtype=dtype)
-        self.ln2 = RMSNorm(d_model, device=device, dtype=dtype)
+        self.ln2: nn.Module = RMSNorm(d_model, device=device, dtype=dtype) if use_rmsnorm else _Identity()
 
     def forward(self, x: Tensor, token_positions: Tensor | None = None) -> Tensor:
         z = x + self.attn(self.ln1(x), token_positions)
@@ -194,6 +204,8 @@ class TransformerLM(nn.Module):
         rope_theta: float,
         device: torch.device | None = None,
         dtype: torch.dtype | None = None,
+        *,
+        use_rmsnorm: bool = True,
     ) -> None:
         super().__init__()
         self.vocab_size = vocab_size
@@ -203,6 +215,7 @@ class TransformerLM(nn.Module):
         self.num_heads = num_heads
         self.d_ff = d_ff
         self.rope_theta = rope_theta
+        self.use_rmsnorm = use_rmsnorm
 
         self.token_embeddings = Embedding(vocab_size, d_model, device=device, dtype=dtype)
         self.layers = nn.ModuleList(
@@ -215,11 +228,12 @@ class TransformerLM(nn.Module):
                     theta=rope_theta,
                     device=device,
                     dtype=dtype,
+                    use_rmsnorm=use_rmsnorm,
                 )
                 for _ in range(num_layers)
             ]
         )
-        self.ln_final = RMSNorm(d_model, device=device, dtype=dtype)
+        self.ln_final: nn.Module = RMSNorm(d_model, device=device, dtype=dtype) if use_rmsnorm else _Identity()
         self.lm_head = Linear(d_model, vocab_size, device=device, dtype=dtype)
 
     def forward(self, in_indices: Tensor) -> Tensor:
