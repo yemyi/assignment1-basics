@@ -69,3 +69,37 @@ class RMSNorm(nn.Module):
         rms = torch.sqrt(x_float.pow(2).mean(dim=-1, keepdim=True) + self.eps)
         result = (x_float / rms) * self.weight.to(torch.float32)
         return result.to(input_dtype)
+
+
+def silu(x: Tensor) -> Tensor:
+    """SiLU activation: x * sigmoid(x)."""
+    return x * torch.sigmoid(x)
+
+
+def compute_d_ff(d_model: int) -> int:
+    """Choose a SwiGLU inner dimension near 8/3 d_model, rounded to a multiple of 64."""
+    approximate = int(8.0 * d_model / 3.0)
+    return max(64, 64 * round(approximate / 64))
+
+
+class SwiGLU(nn.Module):
+    """Position-wise SwiGLU feed-forward network."""
+
+    def __init__(
+        self,
+        d_model: int,
+        d_ff: int | None = None,
+        device: torch.device | None = None,
+        dtype: torch.dtype | None = None,
+    ) -> None:
+        super().__init__()
+        if d_ff is None:
+            d_ff = compute_d_ff(d_model)
+        self.d_model = d_model
+        self.d_ff = d_ff
+        self.w1 = Linear(d_model, d_ff, device=device, dtype=dtype)
+        self.w2 = Linear(d_ff, d_model, device=device, dtype=dtype)
+        self.w3 = Linear(d_model, d_ff, device=device, dtype=dtype)
+
+    def forward(self, x: Tensor) -> Tensor:
+        return self.w2(silu(self.w1(x)) * self.w3(x))
