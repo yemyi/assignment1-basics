@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 import torch
 from torch import Tensor
 
@@ -15,3 +17,20 @@ def cross_entropy(inputs: Tensor, targets: Tensor) -> Tensor:
     log_sum_exp = torch.log(torch.exp(shifted).sum(dim=-1))
     target_logits = shifted.gather(-1, targets.unsqueeze(-1)).squeeze(-1)
     return (log_sum_exp - target_logits).mean()
+
+
+def cosine_learning_rate_schedule(
+    it: int,
+    max_learning_rate: float,
+    min_learning_rate: float,
+    warmup_iters: int,
+    cosine_cycle_iters: int,
+) -> float:
+    """Cosine learning rate decay with linear warmup."""
+    if it < warmup_iters:
+        return max_learning_rate * it / warmup_iters
+    if it > cosine_cycle_iters:
+        return min_learning_rate
+    progress = (it - warmup_iters) / (cosine_cycle_iters - warmup_iters)
+    cosine_factor = 0.5 * (1.0 + math.cos(math.pi * progress))
+    return min_learning_rate + (max_learning_rate - min_learning_rate) * cosine_factor
