@@ -275,8 +275,12 @@ Anna nodded. She wanted to touch the rock to make her mom record and smile. She 
 | Batch size | 500 步，bs∈{1..512} | bs 增大同 step 下 token 数增加，val 从 3.855 降至 2.121（512 饱和） |
 | Generation | 1500 步 checkpoint，temp 0.8/top-p 0.95 | 生成 256 tokens；局部流畅但语义漂移 |
 | RMSNorm ablation | 同上 | 移除后 lr=0.01 val 2.460，但初始 val 36.5，lr≥0.03 NaN 发散；低 lr 变慢 |
-| Post-norm | 同上 | lr=0.01 val 2.488，略方差于 pre-norm |
+| Post-norm | 同上 | lr=0.01 val 2.488，略差于 pre-norm |
 | NoPE | 同上 | lr=0.01 val 2.888，明显差于 RoPE |
 | SwiGLU vs SiLU | d_ff=512 匹配参数 | SwiGLU 2.467 vs. SiLU 2.494（lr=0.01） |
 
 训练脚本 `train.py` 也通过了端到端 smoke test：在 CPU 上用小字节序列训练 20 步，train loss 从约 5.22 降至 4.43、val loss 从 5.63 降至 4.48，保存并在 step 10 的 checkpoint 上成功恢复继续到 step 20，验证了 memmap 数据加载、JSONL 日志、checkpoint 保存/加载和周期性验证。
+
+### Problem (main_experiment): Experiment on OWT
+
+本机未下载 OpenWebText，且 RTX 3060 6 GB / 7.6 GB 内存无法运行官方同架构 327M tokens 的完整训练（更不用说 B200 预算），因此该实验未运行，不报告 OWT 学习曲线或生成文本；从数据性质预期，相同模型和计算预算下 OWT 的验证 loss 会明显高于 TinyStories（网页文本更多样、噪声更大、长尾更重，且 tokenizer 词表更大导致每 token 预测更难），其生成文本也更难流畅。
