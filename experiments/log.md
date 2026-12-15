@@ -82,3 +82,16 @@ batch 512 在 RTX 3060 6 GB 上可运行，未继续测试更大 batch；固定�
 | 1e-1 | NaN | NaN | 约 10–20 步内发散 |
 
 对比带 RMSNorm 的基线（`lr=0.01` 最终 val 2.467，初始 val 7.01）：最佳 lr 下几乎不差，但高 lr 更易发散，且移除后初始 logits/激活尺度明显更大。
+
+### Local pre-norm vs post-norm ablation
+
+通过 `--post-norm` 将每个 block 改为 `z = RMSNorm(x + MHA(x))`、`y = RMSNorm(z + FFN(z))`（保留最终 RMSNorm），其余配置同上（`batch_size=32`、500 步、seed 0）。日志 `experiments/logs/ablate_postnorm_lr_*.jsonl`，曲线 `experiments/figures/ablate_postnorm_val.svg`。
+
+| 配置 | 最终 train | 最终 val |
+|---|---:|---:|
+| pre-norm lr=1e-2（基线） | 2.316 | 2.467 |
+| post-norm lr=1e-2 | 2.335 | 2.488 |
+| post-norm lr=3e-3 | 2.451 | 2.621 |
+| post-norm lr=1e-3 | 2.929 | 3.057 |
+
+post-norm 在本地 500 步下保持稳定，但同 lr 略差于 pre-norm，降低 lr 则收敛更慢。

@@ -224,3 +224,16 @@ Anna nodded. She wanted to touch the rock to make her mom record and smile. She 
 | 1e-1 | NaN | NaN | 约 10–20 步内爆炸到 NaN（发散） |
 
 在之前最佳 `lr=1e-2` 下移除 RMSNorm 仍然是稳定的（最终 val 2.460，与带 RMSNorm 的 2.467 几乎相同，但初始 val loss 从 7.01 升到 36.51，说明激活/ logits 尺度显著增大）；然而把 lr 提高到 `3e-2` 或 `1e-1` 时会很快发散到 NaN，而带 RMSNorm 时这些学习率仍能运行，说明 RMSNorm 在本实验中主要是扩大稳定学习率范围、改善优化条件数。降低学习率（3e-3/1e-3/1e-4）确实可以保持稳定，但在固定 500 步下收敛明显变慢，验证 loss 依次变差到 2.620/3.007/4.935。
+
+### Problem (pre_norm_ablation): Implement post-norm and train
+
+本地把 Transformer block 改为 post-norm（`z = RMSNorm(x + MHA(x))`、`y = RMSNorm(z + FFN(z))`，保留最终 RMSNorm），在相同小模型、500 步和多个学习率下训练，并与 pre-norm 基线比较（曲线见 `experiments/figures/ablate_postnorm_val.svg`）：
+
+| 配置 | 最终 train loss | 最终 val loss |
+|---|---:|---:|
+| pre-norm, lr=1e-2（基线） | 2.316 | 2.467 |
+| post-norm, lr=1e-2 | 2.335 | 2.488 |
+| post-norm, lr=3e-3 | 2.451 | 2.621 |
+| post-norm, lr=1e-3 | 2.929 | 3.057 |
+
+在本机小规模实验中 post-norm 没有出现发散，但相同 lr=1e-2 下的验证 loss（2.488）略差于 pre-norm（2.467），且低 lr 时收敛更慢；这与 pre-norm 通常更易优化、梯度流更直接的经验一致，但本地 500 步的差异较小，不能代表大规模训练下的稳定性差异。

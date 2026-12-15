@@ -64,6 +64,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--dtype", type=str, default="float32", choices=sorted(_DTYPE_MAP))
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--no-rmsnorm", action="store_true", help="Remove all RMSNorm layers (ablation).")
+    parser.add_argument("--post-norm", action="store_true", help="Use post-norm Transformer blocks (ablation).")
     parser.add_argument("--compile", action="store_true", help="Compile the model with torch.compile.")
     return parser.parse_args(argv)
 
@@ -149,6 +150,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         device=device,
         dtype=data_dtype,
         use_rmsnorm=not args.no_rmsnorm,
+        use_post_norm=args.post_norm,
     )
     forward_model: Any = model
     if args.compile:

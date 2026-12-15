@@ -160,6 +160,7 @@ class TransformerBlock(nn.Module):
         dtype: torch.dtype | None = None,
         *,
         use_rmsnorm: bool = True,
+        use_post_norm: bool = False,
     ) -> None:
         super().__init__()
         self.d_model = d_model
@@ -168,6 +169,7 @@ class TransformerBlock(nn.Module):
         self.max_seq_len = max_seq_len
         self.theta = theta
         self.use_rmsnorm = use_rmsnorm
+        self.use_post_norm = use_post_norm
         rope = RotaryPositionalEmbedding(
             theta=theta,
             d_k=d_model // num_heads,
@@ -186,6 +188,9 @@ class TransformerBlock(nn.Module):
         self.ln2: nn.Module = RMSNorm(d_model, device=device, dtype=dtype) if use_rmsnorm else _Identity()
 
     def forward(self, x: Tensor, token_positions: Tensor | None = None) -> Tensor:
+        if self.use_post_norm:
+            z = self.ln1(x + self.attn(x, token_positions))
+            return self.ln2(z + self.ffn(z))
         z = x + self.attn(self.ln1(x), token_positions)
         return z + self.ffn(self.ln2(z))
 
@@ -206,6 +211,7 @@ class TransformerLM(nn.Module):
         dtype: torch.dtype | None = None,
         *,
         use_rmsnorm: bool = True,
+        use_post_norm: bool = False,
     ) -> None:
         super().__init__()
         self.vocab_size = vocab_size
@@ -216,6 +222,7 @@ class TransformerLM(nn.Module):
         self.d_ff = d_ff
         self.rope_theta = rope_theta
         self.use_rmsnorm = use_rmsnorm
+        self.use_post_norm = use_post_norm
 
         self.token_embeddings = Embedding(vocab_size, d_model, device=device, dtype=dtype)
         self.layers = nn.ModuleList(
@@ -229,6 +236,7 @@ class TransformerLM(nn.Module):
                     device=device,
                     dtype=dtype,
                     use_rmsnorm=use_rmsnorm,
+                    use_post_norm=use_post_norm,
                 )
                 for _ in range(num_layers)
             ]
