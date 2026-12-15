@@ -10,7 +10,14 @@ from jaxtyping import Bool, Float, Int
 from torch import Tensor
 
 from cs336_basics.bpe import train_bpe
-from cs336_basics.nn_utils import cosine_learning_rate_schedule, cross_entropy, get_batch, gradient_clipping
+from cs336_basics.nn_utils import (
+    cosine_learning_rate_schedule,
+    cross_entropy,
+    get_batch,
+    gradient_clipping,
+    load_checkpoint,
+    save_checkpoint,
+)
 from cs336_basics.optimizer import AdamW
 from cs336_basics.model import (
     CausalMultiHeadSelfAttention,
@@ -570,7 +577,7 @@ def run_save_checkpoint(
             we've completed.
         out (str | os.PathLike | BinaryIO | IO[bytes]): Path or file-like object to serialize the model, optimizer, and iteration to.
     """
-    raise NotImplementedError
+    save_checkpoint(model, optimizer, iteration, out)
 
 
 def run_load_checkpoint(
@@ -591,7 +598,7 @@ def run_load_checkpoint(
     Returns:
         int: the previously-serialized number of iterations.
     """
-    raise NotImplementedError
+    return load_checkpoint(src, model, optimizer)
 
 
 def get_tokenizer(
