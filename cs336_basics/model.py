@@ -103,3 +103,44 @@ class SwiGLU(nn.Module):
 
     def forward(self, x: Tensor) -> Tensor:
         return self.w2(silu(self.w1(x)) * self.w3(x))
+
+
+class RotaryPositionalEmbedding(nn.Module):
+    """Rotary position embeddings applied to adjacent pairs of a final dimension."""
+
+    cos: Tensor
+    sin: Tensor
+
+    def __init__(
+        self,
+        theta: float,
+        d_k: int,
+        max_seq_len: int,
+        device: torch.device | None = None,
+    ) -> None:
+        super().__init__()
+        if d_k % 2 != 0:
+            raise ValueError(f"d_k must be even, got {d_k}")
+        self.theta = theta
+        self.d_k = d_k
+        self.max_seq_len = max_seq_len
+
+        frequency_indices = torch.arange(0, d_k, 2, dtype=torch.float32, device=device)
+        inverse_frequencies = 1.0 / (theta ** (frequency_indices / d_k))
+        positions = torch.arange(max_seq_len, dtype=torch.float32, device=device)
+        angles = torch.outer(positions, inverse_frequencies)
+        self.register_buffer("cos", torch.cos(angles), persistent=False)
+        self.register_buffer("sin", torch.sin(angles), persistent=False)
+
+    def forward(self, x: Tensor, token_positions: Tensor) -> Tensor:
+        positions = token_positions.to(device=self.cos.device)
+        cos = self.cos[positions].to(device=x.device, dtype=x.dtype)
+        sin = self.sin[positions].to(device=x.device, dtype=x.dtype)
+        x_even = x[..., 0::2]
+        x_odd = x[..., 1::2]
+        while cos.ndim < x_even.ndim:
+            cos = cos.unsqueeze(-3)
+            sin = sin.unsqueeze(-3)
+        rotated_even = x_even * cos - x_odd * sin
+        rotated_odd = x_even * sin + x_odd * cos
+        return torch.stack((rotated_even, rotated_odd), dim=-1).flatten(-2)
