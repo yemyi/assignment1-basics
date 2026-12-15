@@ -21,3 +21,17 @@
 (b) 反例：输入字节串 `b'\xc3\xa9'`（即 `"é".encode("utf-8")`）。该函数逐字节调用 `bytes([b]).decode("utf-8")`，而 `0xc3` 和 `0xa9` 都只是多字节 UTF-8 字符的组成部分，单独解码会抛出 `UnicodeDecodeError`；原因是 UTF-8 字符可能跨越多个字节，必须把连续字节组合起来再解码，不能逐个字节独立解码。
 
 (c) 例如 `b'\xc3\x28'`：首字节 `0xc3` 表示一个 2 字节 UTF-8 序列，但第二个字节 `0x28` 不是合法的续字节（合法续字节范围是 `0x80`–`0xbf`），因此该字节序列不对应任何 Unicode 字符。
+
+## 2.5 BPE Tokenizer Training
+
+### Problem (train_bpe_tinystories): BPE Training on TinyStories
+
+(a) 本地未下载完整的 TinyStories 数据集，改用仓库自带的 5 MiB 子集 `tests/fixtures/tinystories_sample_5M.txt` 训练 10,000 词表（含 `<|endoftext|>` 特殊 token）：耗时 1.23 s，峰值 RSS 约 46 MB，共学得 9,743 个 merge；词表中最长的 token 是 `b' congratulations'`（16 字节）。它由高频词 `congratulations` 和前面的空格合并而成，在儿童故事语料中反复出现，因此最长 token 是一个完整且常见的英文词是合理的（注意这不是完整 TinyStories 上的 10K 训练结果，完整数据集训练受本机内存与下载限制未运行）。
+
+(b) 用 `cProfile` 对上述本地训练做 profiling，累计耗时最多的是预分词阶段 `_count_pretokens`（约 2.27 s / 3.33 s，约占总时间 68%），主要开销来自 `regex.finditer` 对字符的匹配与逐字符编码；merge 阶段的增量 pair 统计、bucket 维护与堆操作合计约占其余 32%。
+
+### Problem (train_bpe_expts_owt): BPE Training on OpenWebText
+
+(a) 本地没有 OpenWebText 数据，未下载和训练 32,000 词表的 OWT tokenizer，因此无法报告 OWT 词表的最长 token；该实验需要的数据量与内存/时间（讲义参考上限 ≤12 小时、≤100 GB RAM）超出本机本地可运行范围。
+
+(b) 同样由于未运行 OWT 训练，无法给出真实的 TinyStories vs. OpenWebText tokenizer 对比数据；从语料性质预期，OpenWebText 覆盖网页、代码、标点、多种主题与多语言片段，学到的 token 会更偏通用子词/标点和网页模板，而 TinyStories 词表会更偏向重复的儿童故事词组（本地 10K 词表最长 token 为 `' congratulations'` 即体现了这种分布）。
