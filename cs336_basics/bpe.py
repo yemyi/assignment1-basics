@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import Counter
 import heapq
+import json
 import os
 from pathlib import Path
 from typing import Any
@@ -202,4 +203,64 @@ def train_bpe(
 
             words[word_id] = new_tokens
 
+    return vocab, merges
+
+
+def gpt2_bytes_to_unicode() -> dict[int, str]:
+    """Return the GPT-2 byte-to-printable-Unicode mapping used for serialization."""
+    byte_values = (
+        list(range(ord("!"), ord("~") + 1)) + list(range(ord("¡"), ord("¬") + 1)) + list(range(ord("®"), ord("ÿ") + 1))
+    )
+    code_points = byte_values[:]
+    n = 0
+    for byte in range(256):
+        if byte not in byte_values:
+            byte_values.append(byte)
+            code_points.append(256 + n)
+            n += 1
+    return dict(zip(byte_values, (chr(code_point) for code_point in code_points), strict=True))
+
+
+def save_tokenizer_files(
+    vocab: dict[int, bytes],
+    merges: list[tuple[bytes, bytes]],
+    vocab_filepath: str | os.PathLike[str],
+    merges_filepath: str | os.PathLike[str],
+) -> None:
+    """Serialize a vocabulary and merges in the GPT-2 JSON/text format."""
+    encoder = gpt2_bytes_to_unicode()
+
+    def encode_token(token: bytes) -> str:
+        return "".join(encoder[byte] for byte in token)
+
+    vocab_json = {encode_token(token): token_id for token_id, token in vocab.items()}
+    with Path(vocab_filepath).open("w", encoding="utf-8") as vocab_file:
+        json.dump(vocab_json, vocab_file, ensure_ascii=False)
+    with Path(merges_filepath).open("w", encoding="utf-8") as merges_file:
+        for first, second in merges:
+            merges_file.write(f"{encode_token(first)} {encode_token(second)}\n")
+
+
+def load_tokenizer_files(
+    vocab_filepath: str | os.PathLike[str],
+    merges_filepath: str | os.PathLike[str],
+) -> tuple[dict[int, bytes], list[tuple[bytes, bytes]]]:
+    """Load a vocabulary and merges serialized by :func:`save_tokenizer_files`."""
+    decoder = {character: byte for byte, character in gpt2_bytes_to_unicode().items()}
+
+    def decode_token(token: str) -> bytes:
+        return bytes(decoder[character] for character in token)
+
+    with Path(vocab_filepath).open(encoding="utf-8") as vocab_file:
+        raw_vocab: dict[str, int] = json.load(vocab_file)
+    vocab = {int(token_id): decode_token(token) for token, token_id in raw_vocab.items()}
+
+    merges: list[tuple[bytes, bytes]] = []
+    with Path(merges_filepath).open(encoding="utf-8") as merges_file:
+        for line in merges_file:
+            cleaned = line.rstrip("\n")
+            parts = cleaned.split(" ")
+            if len(parts) != 2:
+                continue
+            merges.append((decode_token(parts[0]), decode_token(parts[1])))
     return vocab, merges
