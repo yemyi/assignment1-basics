@@ -45,3 +45,19 @@
 | 10 | 6.413 | 6.294 | 严重发散（train loss 峰值 50–180） |
 
 所有运行的 wall-clock 约 13–16 s（500 步，RTX 3060）。复现命令使用 `python -m` 调用 `cs336_basics.train.main` 并传入上述超参（见 `writeup.md` 第 7 节）；checkpoint 保存在被忽略的 `experiments/artifacts/checkpoints/lr_*/`。
+
+### Local batch size experiment
+
+固定 `lr=1e-2`、500 步，其余配置同上，日志 `experiments/logs/bs_*.jsonl`，曲线 `experiments/figures/bs_val.svg`、`bs_train.svg`。
+
+| batch size | 最终 train | 最终 val | wall-clock (s) | tokens |
+|---:|---:|---:|---:|---:|
+| 1 | 3.604 | 3.855 | 11.1 | 64,000 |
+| 8 | 3.264 | 3.099 | 9.5 | 512,000 |
+| 32 | 2.316 | 2.467 | 13.2 | 2,048,000 |
+| 64 | 2.108 | 2.280 | 22.5 | 4,096,000 |
+| 128 | 1.976 | 2.177 | 40.6 | 8,192,000 |
+| 256 | 1.818 | 2.121 | 76.8 | 16,384,000 |
+| 512 | 1.719 | 2.121 | 152.8 | 32,768,000 |
+
+batch 512 在 RTX 3060 6 GB 上可运行，未继续测试更大 batch；固定步数下 batch 增大主要增加处理 token 数，256→512 的验证 loss 收益已饱和而耗时翻倍。
