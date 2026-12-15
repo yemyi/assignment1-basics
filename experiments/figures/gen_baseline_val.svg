@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="480" viewBox="0 0 860 480">
+<rect width="100%" height="100%" fill="white"/>
+<text x="430.0" y="26" text-anchor="middle" font-family="sans-serif" font-size="18">Local generation baseline: validation loss</text>
+<line x1="78" y1="422.00" x2="836" y2="422.00" stroke="#e6e6e6"/>
+<text x="70" y="426.00" text-anchor="end" font-family="sans-serif" font-size="11">1.819</text>
+<line x1="78.00" y1="48" x2="78.00" y2="422" stroke="#f2f2f2"/>
+<text x="78.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">0</text>
+<line x1="78" y1="328.50" x2="836" y2="328.50" stroke="#e6e6e6"/>
+<text x="70" y="332.50" text-anchor="end" font-family="sans-serif" font-size="11">3.180</text>
+<line x1="267.50" y1="48" x2="267.50" y2="422" stroke="#f2f2f2"/>
+<text x="267.50" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">375</text>
+<line x1="78" y1="235.00" x2="836" y2="235.00" stroke="#e6e6e6"/>
+<text x="70" y="239.00" text-anchor="end" font-family="sans-serif" font-size="11">4.542</text>
+<line x1="457.00" y1="48" x2="457.00" y2="422" stroke="#f2f2f2"/>
+<text x="457.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">750</text>
+<line x1="78" y1="141.50" x2="836" y2="141.50" stroke="#e6e6e6"/>
+<text x="70" y="145.50" text-anchor="end" font-family="sans-serif" font-size="11">5.903</text>
+<line x1="646.50" y1="48" x2="646.50" y2="422" stroke="#f2f2f2"/>
+<text x="646.50" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">1125</text>
+<line x1="78" y1="48.00" x2="836" y2="48.00" stroke="#e6e6e6"/>
+<text x="70" y="52.00" text-anchor="end" font-family="sans-serif" font-size="11">7.264</text>
+<line x1="836.00" y1="48" x2="836.00" y2="422" stroke="#f2f2f2"/>
+<text x="836.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">1500</text>
+<line x1="78" y1="48" x2="78" y2="422" stroke="#333"/>
+<line x1="78" y1="422" x2="836" y2="422" stroke="#333"/>
+<text x="430.0" y="466" text-anchor="middle" font-family="sans-serif" font-size="13">step</text>
+<text x="18" y="240.0" text-anchor="middle" font-family="sans-serif" font-size="13" transform="rotate(-90 18 240.0)">loss</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="78.00,65.00 128.53,329.34 179.07,358.83 229.60,370.57 280.13,378.76 330.67,383.19 381.20,387.63 431.73,390.79 482.27,394.53 532.80,396.79 583.33,399.24 633.87,401.26 684.40,402.60 734.93,403.88 785.47,404.80 836.00,405.00"/>
+<line x1="646" y1="62" x2="676" y2="62" stroke="#1f77b4" stroke-width="3"/>
+<text x="684" y="66" font-family="sans-serif" font-size="12">gen_baseline (1500 steps)</text>
+</svg>

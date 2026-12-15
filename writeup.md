@@ -196,3 +196,16 @@ H100 在 50% MFU 下的有效吞吐为 `0.5 × 495 TFLOP/s = 247.5 TFLOP/s = 2.4
 | 512 | 1.719 | 2.121 | 152.8 | 32,768,000 |
 
 在固定 500 步下，增大 batch size 会线性增加处理的 token 数并降低梯度方差，因此从 1 到 256 的验证 loss 明显下降；但 batch 512 相比 256 几乎没有验证 loss 收益（2.1212 vs. 2.1211），而 wall-clock 翻倍，显示存在收益递减。小 batch（尤其 1/8）更新噪声大且在固定步数下见到的数据太少，而大 batch 能更好利用 GPU 并稳定梯度，但通常需要相应调大学习率或增加步数，且受显存上限约束。
+
+### Problem (generate): Generate text
+
+本地用小模型训练 1,500 步（`batch_size=64`、`lr=1e-2`、`warmup=50`、cosine 到 1,500 步、约 12.29M tokens、最终验证 loss 2.066）得到 checkpoint，然后在 `temperature=0.8`、`top_p=0.95`、`seed=1`、`max_new_tokens=256` 下用 CLI（`python -m cs336_basics.generate ... --device cpu`）生成。模型在 256 个新 token 时达到上限且未生成 `<|endoftext|>`（因此满足至少 256 tokens 的交付要求），完整文本如下（含 prompt）：
+
+```text
+Once upon a time, there was a little girl named Lily. She had a big, kind umbrella. Her favorite toy lived in the big house. One day, Lily went for a walk in the park. She saw a big tree with a shiny shirt. She was curious and wanted to know what was inside.
+Lily walked over to the tree and said, "Hello, Chirpy!" Lily was very happy. She woke up and showed her a pick, small, crying. The big, scary bug was dangerous. She knew it was time to eat dirt.
+Lily started to complete her pencil. She had never seen a minute before. She looked around and saw a sharp rock on the floor. She said, "Hello, cat! Do you want to play with me?" Anna nodded and said, "Yes, please!"
+Anna nodded. She wanted to touch the rock to make her mom record and smile. She said, "Yes, I love playing with your friends. I
+```
+
+本地小模型生成的文本整体上有儿童故事的语气和基本语法（开头几句较流畅），但很快出现语义漂移和不合理的搭配（如树上的 `shiny shirt`、`time to eat dirt`、`complete her pencil`），并在 256 token 处被截断，不能与全量 17M 模型的结果相比。影响生成质量的因素至少包括：（1）模型与数据规模很小（约 1.01M 参数、1,000 词表、5 MiB 语料上约 1,200 万 token 的训练预算，验证 loss 2.07 远高于官方 1.45 目标），导致容量和先验不足；（2）解码的 `temperature=0.8`、`top_p=0.95` 与随机种子控制采样随机性和截断范围，过高温度/过宽 top-p 会放大不连贯，过低则容易重复；（3）上下文长度只有 128，生成 256 个 token 时对早期内容的注意力会因截断而丢失，也造成后文人物/情节不一致。

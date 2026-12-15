@@ -61,3 +61,9 @@
 | 512 | 1.719 | 2.121 | 152.8 | 32,768,000 |
 
 batch 512 在 RTX 3060 6 GB 上可运行，未继续测试更大 batch；固定步数下 batch 增大主要增加处理 token 数，256→512 的验证 loss 收益已饱和而耗时翻倍。
+
+### Local generation baseline
+
+在相同小模型上训练 1,500 步（`batch_size=64`、`lr=1e-2`、`warmup=50`、cosine 到 1,500 步、`seed=0`、RTX 3060），日志 `experiments/logs/gen_baseline.jsonl`，最终 train loss 1.707、val loss 2.066，训练耗时 68.2 s，checkpoint 保存在 `experiments/artifacts/checkpoints/gen_baseline/checkpoint_0001500.pt`，验证曲线 `experiments/figures/gen_baseline_val.svg`。
+
+使用 `temperature=0.8`、`top_p=0.95`、`seed=1`、`max_new_tokens=256` 生成，256 个新 token 达到上限且未生成 EOS；完整文本保存在 `experiments/generated_tinystories.txt`，并在 `writeup.md` 的 Problem (generate) 中讨论流畅度与影响因素。
