@@ -102,3 +102,56 @@ Forward FLOPs（每条长度为 `T` 的序列）：
 ### Problem (learning_rate_tuning): Tuning the learning rate
 
 本地用讲义中的 `SGD`（步长 `lr / sqrt(t+1)`）和 `torch.manual_seed(0)`、`weights = torch.nn.Parameter(5 * torch.randn((10, 10)))` 对每个学习率运行 10 个训练迭代：`lr=1e1` 时 loss 稳定下降（约从 26.27 降到 3.53，速度比基准 `lr=1` 快）；`lr=1e2` 时衰减更快，前几步由于步长过大出现振荡后迅速收敛到约 0（约 4 步后 loss 接近 0）；`lr=1e3` 时训练发散，loss 在前几步迅速爆炸到约 `2.4e18`，说明过大的学习率会导致参数更新不稳定并溢出。
+
+## 4.3 AdamW
+
+### Problem (adamw_accounting): Resource accounting for training with AdamW
+
+记 `B = batch_size`，`T = context_length`，`V = vocab_size`，`L = num_layers`，`d = d_model`，`H = num_heads`，并按要求取 `d_ff = (8/3)d`；所有张量为 float32（每元素 4 字节）。
+
+**(a) 峰值内存分解**
+
+参数个数：`P = 2Vd + L(4d² + 3d·d_ff + 2d) + d = 2Vd + L(12d² + 2d) + d`。
+
+| 部分 | 字节表达式 | 说明 |
+|---|---:|---|
+| 参数（parameters） | `4P` | token embedding、每层 4 个投影 + 2 个 RMSNorm + 3 个 FFN 矩阵、最终 RMSNorm、`lm_head` |
+| 梯度（gradients） | `4P` | 每个参数对应一个 float32 梯度 |
+| 优化器状态（optimizer state） | `8P` | AdamW 的一阶动量 `m` 与二阶动量 `v` 各 `P` 个 float32（每参数 step 计数量级可忽略） |
+| 激活（activations） | `4A`，其中见下 | 前向保留用于反向的激活，随 `B` 线性增长 |
+| **总峰值内存** | `16P + 4A` | 参数 + 梯度 + 优化器状态 + 激活 |
+
+激活的元素数 `A` 按题目列出的组件逐项计数：
+
+- 每个 Transformer block：
+  - 两个 RMSNorm 输出：`2BTd`；
+  - MHA：`Q/K/V` 投影 `3BTd` + `QKᵀ`（`BHT²`）+ softmax（`BHT²`）+ 加权求和 `BTd` + 输出投影 `BTd`，共 `5BTd + 2BHT²`；
+  - SwiGLU：`W1` 输出、门控分支 SiLU、逐元素乘积、`W3` 输出各 `BTd_ff`，`W2` 输出 `BTd`，共 `4BTd_ff + BTd`。
+  - 每层合计：`8BTd + 4BTd_ff + 2BHT²`。
+- 最终 RMSNorm：`BTd`。
+- 输出 embedding logits：`BTV`。
+- cross-entropy on logits：另需一个 `B×T×V` 概率/log-softmax 激活，即 `BTV`。
+
+因此 `A = L(8BTd + 4BTd_ff + 2BHT²) + BTd + 2BTV`；代入 `d_ff = (8/3)d` 得 `A = B·[L((56/3)Td + 2HT²) + Td + 2TV]`。总峰值内存为：
+
+`M(B) = 16P + 4B·[L((56/3)Td + 2HT²) + Td + 2TV]` 字节。
+
+**(b) 代入 GPT-2 XL**（`V=50257, T=1024, L=48, d=1600, H=25`，`d_ff=(8/3)d`）：
+
+`P = 1,635,537,600`，静态部分 `16P = 26,168,601,600` 字节（约 26.17 GB，其中参数约 6.54 GB、梯度约 6.54 GB、优化器状态约 13.08 GB）；激活每样本 `4A = 16,356,614,144` 字节（约 16.36 GB）。因此
+
+`M(B) ≈ 26.1686 GB + 16.3566 GB × B`（若按 GiB 计：`24.3714 GiB + 15.2333 GiB × B`）。
+
+在 80 GB 显存限制下，`B ≤ (80 - 26.1686) / 16.3566 ≈ 3.29`，故最大可用 batch size 为 **3**（按 80 GiB 计算同样是 3）。
+
+**(c) AdamW 单步 FLOPs**：对每个参数元素，按 Algorithm 1 逐项计数：weight decay `2` 次运算（乘 `lr·wd` 再减）、一阶矩更新 `3` 次（两次乘加）、二阶矩更新 `4` 次（平方、两次乘加）、参数更新 `5` 次（开方、加 `eps`、除、乘 `α_t`、减），共约 `14` FLOPs/参数。因此一步 AdamW 约需 `14P` FLOPs（若预先计算标量系数或不计 `lr·wd` 的乘法，约为 `13P`–`14P`；无论常数如何都是 `O(P)`，远小于前向/反向的 `O(P·T)` 量级）。
+
+**(d) GPT-2 XL 训练时间**：单条 `T=1024` 序列的 forward FLOPs 为
+
+`F_seq = L(24Td² + 4T²d) + 2TdV = 3,506,703,564,800` FLOPs（使用 `d_ff=(8/3)d`）。
+
+batch size 1024 时每步 forward 为 `1024·F_seq`，反向为 forward 的 2 倍，故每训练步为 `3 × 1024 × F_seq` FLOPs。400,000 步总 FLOPs 为
+
+`400,000 × 3 × 1024 × 3,506,703,564,800 = 4.3090 × 10²¹` FLOPs。
+
+H100 在 50% MFU 下的有效吞吐为 `0.5 × 495 TFLOP/s = 247.5 TFLOP/s = 2.475 × 10¹⁴ FLOP/s`，所以总时间为 `4.3090×10²¹ / 2.475×10¹⁴ ≈ 1.741×10⁷ s ≈ 4,836` 小时（约 201.5 天，单卡 H100）。若按 `d_ff=4288` 的精确取整配置计算，约 4,850 小时，差异仅约 0.3%。
