@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="480" viewBox="0 0 860 480">
+<rect width="100%" height="100%" fill="white"/>
+<text x="430.0" y="26" text-anchor="middle" font-family="sans-serif" font-size="18">Local LR sweep: validation loss (lr &lt;= 0.1)</text>
+<line x1="78" y1="422.00" x2="836" y2="422.00" stroke="#e6e6e6"/>
+<text x="70" y="426.00" text-anchor="end" font-family="sans-serif" font-size="11">2.240</text>
+<line x1="78.00" y1="48" x2="78.00" y2="422" stroke="#f2f2f2"/>
+<text x="78.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">0</text>
+<line x1="78" y1="328.50" x2="836" y2="328.50" stroke="#e6e6e6"/>
+<text x="70" y="332.50" text-anchor="end" font-family="sans-serif" font-size="11">3.490</text>
+<line x1="267.50" y1="48" x2="267.50" y2="422" stroke="#f2f2f2"/>
+<text x="267.50" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">125</text>
+<line x1="78" y1="235.00" x2="836" y2="235.00" stroke="#e6e6e6"/>
+<text x="70" y="239.00" text-anchor="end" font-family="sans-serif" font-size="11">4.741</text>
+<line x1="457.00" y1="48" x2="457.00" y2="422" stroke="#f2f2f2"/>
+<text x="457.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">250</text>
+<line x1="78" y1="141.50" x2="836" y2="141.50" stroke="#e6e6e6"/>
+<text x="70" y="145.50" text-anchor="end" font-family="sans-serif" font-size="11">5.991</text>
+<line x1="646.50" y1="48" x2="646.50" y2="422" stroke="#f2f2f2"/>
+<text x="646.50" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">375</text>
+<line x1="78" y1="48.00" x2="836" y2="48.00" stroke="#e6e6e6"/>
+<text x="70" y="52.00" text-anchor="end" font-family="sans-serif" font-size="11">7.242</text>
+<line x1="836.00" y1="48" x2="836.00" y2="422" stroke="#f2f2f2"/>
+<text x="836.00" y="440" text-anchor="middle" font-family="sans-serif" font-size="11">500</text>
+<line x1="78" y1="48" x2="78" y2="422" stroke="#333"/>
+<line x1="78" y1="422" x2="836" y2="422" stroke="#333"/>
+<text x="430.0" y="466" text-anchor="middle" font-family="sans-serif" font-size="13">step</text>
+<text x="18" y="240.0" text-anchor="middle" font-family="sans-serif" font-size="13" transform="rotate(-90 18 240.0)">loss</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="2" points="78.00,65.00 153.80,158.34 229.60,214.08 305.40,247.71 381.20,270.15 457.00,284.48 532.80,293.39 608.60,299.29 684.40,302.73 760.20,304.92 836.00,306.32"/>
+<line x1="646" y1="62" x2="676" y2="62" stroke="#1f77b4" stroke-width="3"/>
+<text x="684" y="66" font-family="sans-serif" font-size="12">0.0003</text>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="2" points="78.00,65.00 153.80,229.00 229.60,295.54 305.40,320.56 381.20,333.63 457.00,342.35 532.80,347.68 608.60,352.22 684.40,355.04 760.20,356.95 836.00,358.09"/>
+<line x1="646" y1="80" x2="676" y2="80" stroke="#ff7f0e" stroke-width="3"/>
+<text x="684" y="84" font-family="sans-serif" font-size="12">0.001</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="2" points="78.00,65.00 153.80,292.70 229.60,331.65 305.40,347.01 381.20,359.48 457.00,368.80 532.80,375.47 608.60,381.49 684.40,385.80 760.20,388.76 836.00,390.49"/>
+<line x1="646" y1="98" x2="676" y2="98" stroke="#2ca02c" stroke-width="3"/>
+<text x="684" y="102" font-family="sans-serif" font-size="12">0.003</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2" points="78.00,65.00 153.80,314.93 229.60,338.30 305.40,352.52 381.20,365.42 457.00,376.55 532.80,384.63 608.60,392.28 684.40,398.11 760.20,402.61 836.00,405.00"/>
+<line x1="646" y1="116" x2="676" y2="116" stroke="#d62728" stroke-width="3"/>
+<text x="684" y="120" font-family="sans-serif" font-size="12">0.01</text>
+<polyline fill="none" stroke="#9467bd" stroke-width="2" points="78.00,65.00 153.80,308.59 229.60,325.50 305.40,334.32 381.20,344.24 457.00,354.74 532.80,363.54 608.60,372.45 684.40,380.29 760.20,386.25 836.00,389.68"/>
+<line x1="646" y1="134" x2="676" y2="134" stroke="#9467bd" stroke-width="3"/>
+<text x="684" y="138" font-family="sans-serif" font-size="12">0.03</text>
+<polyline fill="none" stroke="#8c564b" stroke-width="2" points="78.00,65.00 153.80,291.84 229.60,306.82 305.40,311.17 381.20,316.97 457.00,322.95 532.80,330.18 608.60,339.22 684.40,347.90 760.20,354.58 836.00,359.15"/>
+<line x1="646" y1="152" x2="676" y2="152" stroke="#8c564b" stroke-width="3"/>
+<text x="684" y="156" font-family="sans-serif" font-size="12">0.1</text>
+</svg>

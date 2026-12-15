@@ -27,4 +27,21 @@
 
 ## 实验记录
 
-（后续实验完成后在对应 Problem 的提交中补充运行配置、曲线和数据。）
+### Local TinyStories learning rate sweep
+
+配置：`d_model=128`、`num_layers=4`、`num_heads=4`、`d_ff=320`、`context_length=128`、`batch_size=32`、500 步、`warmup=25`、cosine 到 500 步、`min_lr=0.1·lr`、AdamW `betas=(0.9,0.95)`、`weight_decay=0.1`、`grad_clip=1.0`、seed 0，设备 RTX 3060。日志位于 `experiments/logs/lr_*.jsonl`，曲线位于 `experiments/figures/lr_sweep_*.svg`。
+
+| lr | 最终 train loss | 最终 val loss | 备注 |
+|---:|---:|---:|---|
+| 3e-4 | 3.684 | 3.787 | 平稳但慢 |
+| 1e-3 | 2.967 | 3.094 | 平稳 |
+| 3e-3 | 2.507 | 2.661 | 平稳 |
+| **1e-2** | **2.316** | **2.467** | 本地最佳 |
+| 3e-2 | 2.527 | 2.672 | 略过冲 |
+| 1e-1 | 2.970 | 3.080 | 明显变差 |
+| 0.3 | 4.257 | 4.365 | 早期波动 |
+| 1 | 4.956 | 5.047 | 强烈振荡 |
+| 3 | 5.382 | 5.494 | 峰值阶段发散 |
+| 10 | 6.413 | 6.294 | 严重发散（train loss 峰值 50–180） |
+
+所有运行的 wall-clock 约 13–16 s（500 步，RTX 3060）。复现命令使用 `python -m` 调用 `cs336_basics.train.main` 并传入上述超参（见 `writeup.md` 第 7 节）；checkpoint 保存在被忽略的 `experiments/artifacts/checkpoints/lr_*/`。
