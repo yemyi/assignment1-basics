@@ -83,6 +83,21 @@ def softmax(x: Tensor, dim: int) -> Tensor:
     return exponentials / exponentials.sum(dim=dim, keepdim=True)
 
 
+def scaled_dot_product_attention(
+    Q: Tensor,
+    K: Tensor,
+    V: Tensor,
+    mask: Tensor | None = None,
+) -> Tensor:
+    """Scaled dot-product attention with an optional boolean mask (True means attend)."""
+    d_k = Q.shape[-1]
+    scores = (Q @ K.transpose(-2, -1)) / math.sqrt(d_k)
+    if mask is not None:
+        scores = scores.masked_fill(~mask.to(dtype=torch.bool), float("-inf"))
+    attention_weights = softmax(scores, dim=-1)
+    return attention_weights @ V
+
+
 def compute_d_ff(d_model: int) -> int:
     """Choose a SwiGLU inner dimension near 8/3 d_model, rounded to a multiple of 64."""
     approximate = int(8.0 * d_model / 3.0)
