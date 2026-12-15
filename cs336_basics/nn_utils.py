@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 
 import torch
 from torch import Tensor
@@ -34,3 +35,19 @@ def cosine_learning_rate_schedule(
     progress = (it - warmup_iters) / (cosine_cycle_iters - warmup_iters)
     cosine_factor = 0.5 * (1.0 + math.cos(math.pi * progress))
     return min_learning_rate + (max_learning_rate - min_learning_rate) * cosine_factor
+
+
+def gradient_clipping(parameters: Iterable[torch.nn.Parameter], max_l2_norm: float) -> None:
+    """Clip the combined L2 norm of gradients in place."""
+    grads = [parameter.grad for parameter in parameters if parameter.grad is not None]
+    if not grads:
+        return
+    with torch.no_grad():
+        total_norm_sq = torch.zeros((), device=grads[0].device, dtype=grads[0].dtype)
+        for grad in grads:
+            total_norm_sq = total_norm_sq + grad.detach().pow(2).sum()
+        total_norm = total_norm_sq.sqrt()
+        clip_coefficient = max_l2_norm / (total_norm + 1e-6)
+        if clip_coefficient < 1.0:
+            for grad in grads:
+                grad.mul_(clip_coefficient)

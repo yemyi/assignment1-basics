@@ -10,7 +10,7 @@ from jaxtyping import Bool, Float, Int
 from torch import Tensor
 
 from cs336_basics.bpe import train_bpe
-from cs336_basics.nn_utils import cosine_learning_rate_schedule, cross_entropy
+from cs336_basics.nn_utils import cosine_learning_rate_schedule, cross_entropy, gradient_clipping
 from cs336_basics.optimizer import AdamW
 from cs336_basics.model import (
     CausalMultiHeadSelfAttention,
@@ -510,7 +510,7 @@ def run_gradient_clipping(parameters: Iterable[torch.nn.Parameter], max_l2_norm:
 
     The gradients of the parameters (parameter.grad) should be modified in-place.
     """
-    raise NotImplementedError
+    gradient_clipping(parameters, max_l2_norm)
 
 
 def get_adamw_cls() -> Any:
