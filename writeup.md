@@ -284,3 +284,7 @@ Anna nodded. She wanted to touch the rock to make her mom record and smile. She 
 ### Problem (main_experiment): Experiment on OWT
 
 本机未下载 OpenWebText，且 RTX 3060 6 GB / 7.6 GB 内存无法运行官方同架构 327M tokens 的完整训练（更不用说 B200 预算），因此该实验未运行，不报告 OWT 学习曲线或生成文本；从数据性质预期，相同模型和计算预算下 OWT 的验证 loss 会明显高于 TinyStories（网页文本更多样、噪声更大、长尾更重，且 tokenizer 词表更大导致每 token 预测更难），其生成文本也更难流畅。
+
+### Problem (leaderboard): Leaderboard
+
+由于本地没有 OWT 训练数据、也没有 B200 资源完成 45 分钟预算的系统性修改与训练，本项目未运行 leaderboard 实验，也未向 leaderboard 提交结果；不以本地小规模 TinyStories 实验冒充 leaderboard 结果。
